@@ -1,0 +1,24 @@
+프로그램
+│
+├─ raycaster.py  (계산만, PyQt 없음)
+│   │
+│   ├─ 상수: FOV, MOVE_SPEED, ROT_SPEED
+│   │
+│   ├─ class Player
+│   │   ├─ x, y, angle
+│   │   └─ update(world, forward, strafe, turn, dt)
+│   │
+│   ├─ class Renderer
+│   │   ├─ W, H, cam, frame
+│   │   └─ render(world, player) → frame
+│   │
+│   └─ cast_ray(world, px, py, rx, ry) → 거리, 벽 종류, 맞은 면
+│
+└─ main.py  (화면과 입력)
+    │
+    └─ class Form(QMainWindow)      ← 상속은 여기만
+        ├─ world       (numpy 배열)
+        ├─ player      (Player 객체)
+        ├─ renderer    (Renderer 객체)
+        ├─ 키 입력     → forward, strafe, turn
+        └─ 타이머      → 매 프레임 실행
