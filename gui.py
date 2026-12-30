@@ -14,21 +14,28 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         MainWindow.setObjectName("MainWindow")
-        MainWindow.resize(660, 474)
+        MainWindow.resize(1081, 628)
         self.centralwidget = QtWidgets.QWidget(MainWindow)
         self.centralwidget.setObjectName("centralwidget")
         self.lblImg = QtWidgets.QLabel(self.centralwidget)
-        self.lblImg.setGeometry(QtCore.QRect(10, 10, 640, 400))
+        self.lblImg.setGeometry(QtCore.QRect(10, 20, 1000, 500))
+        sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Fixed)
+        sizePolicy.setHorizontalStretch(0)
+        sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.lblImg.sizePolicy().hasHeightForWidth())
+        self.lblImg.setSizePolicy(sizePolicy)
+        self.lblImg.setFrameShape(QtWidgets.QFrame.Box)
         self.lblImg.setText("")
         self.lblImg.setObjectName("lblImg")
         self.lblHelp = QtWidgets.QLabel(self.centralwidget)
-        self.lblHelp.setGeometry(QtCore.QRect(10, 418, 640, 22))
+        self.lblHelp.setGeometry(QtCore.QRect(10, 534, 640, 22))
         self.lblHelp.setObjectName("lblHelp")
-        self.lblPos = QtWidgets.QLabel(self.centralwidget)
-        self.lblPos.setGeometry(QtCore.QRect(10, 444, 640, 22))
-        self.lblPos.setText("")
-        self.lblPos.setAlignment(QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
-        self.lblPos.setObjectName("lblPos")
+        self.btnstart = QtWidgets.QPushButton(self.centralwidget)
+        self.btnstart.setGeometry(QtCore.QRect(290, 560, 131, 51))
+        self.btnstart.setObjectName("btnstart")
+        self.btnstop = QtWidgets.QPushButton(self.centralwidget)
+        self.btnstop.setGeometry(QtCore.QRect(540, 560, 131, 51))
+        self.btnstop.setObjectName("btnstop")
         MainWindow.setCentralWidget(self.centralwidget)
 
         self.retranslateUi(MainWindow)
@@ -38,6 +45,8 @@ class Ui_MainWindow(object):
         _translate = QtCore.QCoreApplication.translate
         MainWindow.setWindowTitle(_translate("MainWindow", "Raycasting"))
         self.lblHelp.setText(_translate("MainWindow", "W/S 앞뒤   A/D 좌우   ←/→ 회전   Esc 종료"))
+        self.btnstart.setText(_translate("MainWindow", "Start"))
+        self.btnstop.setText(_translate("MainWindow", "Pause"))
 
 
 if __name__ == "__main__":

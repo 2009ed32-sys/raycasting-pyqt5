@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>660</width>
-    <height>474</height>
+    <width>1081</width>
+    <height>628</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -18,10 +18,19 @@
     <property name="geometry">
      <rect>
       <x>10</x>
-      <y>10</y>
-      <width>640</width>
-      <height>400</height>
+      <y>20</y>
+      <width>1000</width>
+      <height>500</height>
      </rect>
+    </property>
+    <property name="sizePolicy">
+     <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+      <horstretch>0</horstretch>
+      <verstretch>0</verstretch>
+     </sizepolicy>
+    </property>
+    <property name="frameShape">
+     <enum>QFrame::Box</enum>
     </property>
     <property name="text">
      <string/>
@@ -31,7 +40,7 @@
     <property name="geometry">
      <rect>
       <x>10</x>
-      <y>418</y>
+      <y>534</y>
       <width>640</width>
       <height>22</height>
      </rect>
@@ -40,20 +49,30 @@
      <string>W/S 앞뒤   A/D 좌우   ←/→ 회전   Esc 종료</string>
     </property>
    </widget>
-   <widget class="QLabel" name="lblPos">
+   <widget class="QPushButton" name="btnstart">
     <property name="geometry">
      <rect>
-      <x>10</x>
-      <y>444</y>
-      <width>640</width>
-      <height>22</height>
+      <x>290</x>
+      <y>560</y>
+      <width>131</width>
+      <height>51</height>
      </rect>
     </property>
     <property name="text">
-     <string/>
+     <string>Start</string>
     </property>
-    <property name="alignment">
-     <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+   </widget>
+   <widget class="QPushButton" name="btnstop">
+    <property name="geometry">
+     <rect>
+      <x>540</x>
+      <y>560</y>
+      <width>131</width>
+      <height>51</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Pause</string>
     </property>
    </widget>
   </widget>

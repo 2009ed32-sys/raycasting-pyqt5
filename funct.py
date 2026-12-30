@@ -1,4 +1,5 @@
 import math 
+import random
 import numpy as np
 
 FOV = math.radians(70)
@@ -20,29 +21,23 @@ class Player :
 		if world[int(self.y+dy)][int(self.x)] == 0 :
 			self.y += dy
 
-class Renderer:
-	def __init__(self, W, H):
-		self.W = W
-		self.H = H
-		self.half = math.tan(FOV / 2)
-		self.frame = np.zeros((H, W, 3), dtype=np.uint8)
-		self.wallcolors = [[0, 0, 0], [130, 130, 140], [90, 120, 170], [140, 90, 50], [210, 170, 60]]
-
-	def render(self, world, player):
-		cos, sin = math.cos(player.angle), math.sin(player.angle)
-		self.frame[:self.H // 2] = (60, 60, 60)       # 천장
-		self.frame[self.H // 2:] = (110, 110, 110)    # 바닥
-		for x in range(self.W):
-			cam = 2 * x / self.W - 1
-			rx = cos - sin * self.half * cam
-			ry = sin + cos * self.half * cam
-			t, wall = cast_ray(world, player.x, player.y, rx, ry) 
-			
-			h=int(self.H//t)
-			top = max(0,self.H//2-h//2)
-			bottom = min(self.H,self.H//2+h//2)
-			self.frame[top:bottom,x] = self.wallcolors[wall]
-		return self.frame
+class Enemy :
+	def __init__(self) :
+		self.x = -1
+		self.y = -1
+	def rand_enemy_pos_init(self) :
+		while True :
+			y = random.randrange(2,len(worldmap)-2)
+			x = random.randrange(2,len(worldmap[0]-2))
+			if (worldmap[y][x] == 0) :
+				self.y, self.x = y,x
+				break
+				
+	def enemy_pos(self) :
+		# worldmap[self.y][self.x] = 5
+		print(self.x, self.y)
+		return self.y, self.x
+		
 
 worldmap = np.array([
 	[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
@@ -63,9 +58,46 @@ worldmap = np.array([
 	[3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4],
 ])
 
-def cast_ray(world, px, py, rx, ry):
-	col, row = int(px), int(py)		# 지금 있는 칸
+class Renderer:
+	def __init__(self, W, H):
+		self.W = W
+		self.H = H
+		self.half = math.tan(FOV / 2)
+		self.frame = np.zeros((H, W, 3), dtype=np.uint8)
+		self.wallcolors = [[0, 0, 0], [130, 130, 140], [90, 120, 170], [140, 90, 50], [210, 170, 60],[255,0,0]]
 
+	def render(self, world, player,enemy):
+		cos, sin = math.cos(player.angle), math.sin(player.angle)
+		self.frame[:self.H // 2] = (60, 60, 60)       # 천장
+		self.frame[self.H // 2:] = (110, 110, 110)    # 바닥
+		zbuf=[0]*self.W
+
+		for x in range(self.W):
+			cam = 2 * x / self.W - 1
+			rx = cos - sin * self.half * cam
+			ry = sin + cos * self.half * cam
+			t, wall= cast_ray(world, player.x, player.y, rx, ry) 
+			zbuf[x] = t
+			h=int(self.H//t)
+			top = max(0,self.H//2-h//2) 
+			bottom = min(self.H,self.H//2+h//2)
+			self.frame[top:bottom,x] = self.wallcolors[wall]
+
+		dx, dy = enemy.x - player.x, enemy.y - player.y
+		depth = dx*cos + dy * sin
+		side = -dx*sin + dy*cos 
+		if depth > 0.2:
+			size = int(self.H / depth)
+			center = int(self.W/2 * (1 + side / (depth * self.half)))
+			top = max(0, self.H//2 - size//2)
+			bottom = min(self.H, self.H//2 + size//2)
+			for x in range(max(0, center - size//5 *3), min(self.W, center + size//5*3)):
+				if depth < zbuf[x]:
+					self.frame[top:bottom, x] = self.wallcolors[5]
+		return self.frame 
+
+def cast_ray(world, px, py, rx, ry):
+	col, row = int(px), int(py)
 	delta_x = abs(1/rx) if rx != 0 else math.inf
 	delta_y = abs(1/ry) if ry != 0 else math.inf
 
@@ -95,6 +127,7 @@ def cast_ray(world, px, py, rx, ry):
 
 		if world[row][col] != 0 :
 			return max(t, 0.0001), world[row][col]	# t가 0이면 render에서 0으로 나누게 됨
-
 if __name__ == '__main__':
-	print(len(worldmap))  
+	print(len(worldmap))
+	enemy = Enemy() 
+	print(enemy.y,enemy.x)

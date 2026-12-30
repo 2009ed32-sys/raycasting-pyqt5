@@ -8,7 +8,7 @@ from PyQt5.QtWidgets import QApplication, QMainWindow
 # 어디서 실행해도 gui.ui를 찾도록 이 파일이 있는 폴더로 이동
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-GUI_FILE_NAME = 'gui'
+GUI_FILE_NAME = 'gui_sol'
 subprocess.run([
 	sys.executable,
 	'-m', 'PyQt5.uic.pyuic',
@@ -16,7 +16,7 @@ subprocess.run([
 	'-o', f'{GUI_FILE_NAME}.py'
 ])
 from gui import Ui_MainWindow
-from raycast import Player, Renderer, worldmap
+from funct import *
 
 
 class Form(QMainWindow, Ui_MainWindow):
@@ -33,7 +33,7 @@ class Form(QMainWindow, Ui_MainWindow):
 		self.clock.start()
 		self.timer = QTimer(self)
 		self.timer.timeout.connect(self.tick)
-		self.timer.start(16)		# 약 60fps
+		self.timer.start(10)		# 약 60fps
 
 	# 매 프레임: 입력 -> 이동 -> 그리기
 	def tick(self):
@@ -58,8 +58,6 @@ class Form(QMainWindow, Ui_MainWindow):
 		self.lblImg.setPixmap(QPixmap.fromImage(image))
 
 		p = self.player
-		deg = math.degrees(p.angle) % 360
-		self.lblPos.setText(f'x {p.x:.1f}   y {p.y:.1f}   {deg:.0f}°')
 
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
