@@ -5,7 +5,8 @@ from funct import *
 class MyThread(QThread):
     send_IMG = pyqtSignal(QImage)
     send_CMD = pyqtSignal(tuple)
-    def __init__(self,keys, W, H):
+    send_POS = pyqtSignal(list)
+    def __init__(self,keys, W, H,poslist_init):
         super().__init__()
         self.running = False
         self.world = worldmap
@@ -16,6 +17,14 @@ class MyThread(QThread):
         self.enemy.rand_obj_pos_init(self.player)
         self.key.rand_obj_pos_init(self.player)
         self.clearpoint.rand_obj_pos_init(self.player)
+        self.poslist_init = poslist_init
+        if poslist_init :
+            self.player.x,self.player.y,self.player.angle = self.poslist_init[0]
+            self.enemy.x,self.enemy.y=self.poslist_init[1]
+            self.clearpoint.x,self.clearpoint.y=self.poslist_init[2]
+            self.key.x,self.key.y,self.key.get = self.poslist_init[3]
+            if self.key.get :		# 이미 먹은 열쇠는 안 보이게
+                self.key.objimg = np.zeros((100, 100, 4), dtype=np.uint8)
         self.enemy.obj_pos()
         self.key.obj_pos()
         self.clearpoint.obj_pos()
@@ -41,13 +50,20 @@ class MyThread(QThread):
             h,w,c = qf.shape
             q = QImage(qf.data, w, h, w*c, QImage.Format_RGB888)
             cmdinfo = keyobj,clearobj,die
+            poslist = [(int(self.player.x),int(self.player.y), self.player.angle),
+                       (int(self.enemy.x),int(self.enemy.y)),
+                       (int(self.clearpoint.x),int(self.clearpoint.y)),
+                       (int(self.key.x),int(self.key.y),self.key.get)]
             self.send_IMG.emit(q.copy())
-            print(die)
             self.send_CMD.emit(cmdinfo)
-            self.msleep(5) 
+            self.send_POS.emit(poslist)
+            self.msleep(4) 
 
     def stop(self):
         self.running = False
+
+    def close(self) :
+        self.destroyed = True
 
     def is_running(self):
         return self.running

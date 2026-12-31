@@ -31,7 +31,7 @@ class Player :
 		dy = self.y - enemy.y
 		cos, sin = math.cos(self.angle), math.sin(self.angle)
 		depth = abs(dx)*cos + abs(dy)*sin
-		if depth < 0.5 :
+		if depth < 0.7 :
 			self.die = 1
 		else : 
 			self.die = 0
@@ -51,7 +51,6 @@ class GameObject :
 		self.y,self.x = init_state[np.random.choice(len(init_state))]
 
 	def obj_pos(self) :
-		print(self.x, self.y)
 		return self.y, self.x
 	
 	def obj_get(self, player) : 
