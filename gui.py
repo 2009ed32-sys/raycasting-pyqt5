@@ -24,6 +24,9 @@ class Ui_MainWindow(object):
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.lblImg.sizePolicy().hasHeightForWidth())
         self.lblImg.setSizePolicy(sizePolicy)
+        self.lblImg.setStyleSheet("font: 9pt \"Arial\";\n"
+"안영\n"
+"")
         self.lblImg.setFrameShape(QtWidgets.QFrame.Box)
         self.lblImg.setText("")
         self.lblImg.setObjectName("lblImg")
@@ -36,6 +39,9 @@ class Ui_MainWindow(object):
         self.btnstop = QtWidgets.QPushButton(self.centralwidget)
         self.btnstop.setGeometry(QtCore.QRect(540, 560, 131, 51))
         self.btnstop.setObjectName("btnstop")
+        self.lblKey = QtWidgets.QLabel(self.centralwidget)
+        self.lblKey.setGeometry(QtCore.QRect(50, 40, 111, 71))
+        self.lblKey.setObjectName("lblKey")
         MainWindow.setCentralWidget(self.centralwidget)
 
         self.retranslateUi(MainWindow)
@@ -47,6 +53,7 @@ class Ui_MainWindow(object):
         self.lblHelp.setText(_translate("MainWindow", "W/S 앞뒤   A/D 좌우   ←/→ 회전   Esc 종료"))
         self.btnstart.setText(_translate("MainWindow", "Start"))
         self.btnstop.setText(_translate("MainWindow", "Pause"))
+        self.lblKey.setText(_translate("MainWindow", "TextLabel"))
 
 
 if __name__ == "__main__":

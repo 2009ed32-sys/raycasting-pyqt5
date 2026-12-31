@@ -3,16 +3,22 @@ from PyQt5.QtGui import QImage
 from funct import *
 
 class MyThread(QThread):
-    send_command = pyqtSignal(QImage)
-
+    send_IMG = pyqtSignal(QImage)
+    send_CMD = pyqtSignal(tuple)
     def __init__(self,keys, W, H):
         super().__init__()
         self.running = False
         self.world = worldmap
         self.player = Player()
         self.enemy = Enemy()
-        self.enemy.rand_enemy_pos_init()
-        self.enemy.enemy_pos()
+        self.key = Key()
+        self.clearpoint = ClearPoint()
+        self.enemy.rand_obj_pos_init(self.player)
+        self.key.rand_obj_pos_init(self.player)
+        self.clearpoint.rand_obj_pos_init(self.player)
+        self.enemy.obj_pos()
+        self.key.obj_pos()
+        self.clearpoint.obj_pos()
         self.renderer = Renderer(W,H)
         self.keys = keys
         self.clock = QElapsedTimer()
@@ -27,11 +33,17 @@ class MyThread(QThread):
             turn = self.moving(Qt.Key_Right, Qt.Key_Left)
             self.player.update(self.world, forward, side, turn, dt)
             self.enemy.update(self.world, self.player, dt)
-            self.renderer.render(self.world, self.player, self.enemy)
+            die = self.enemy.obj_get(self.player)
+            keyobj = self.key.obj_get(self.player)
+            clearobj = self.clearpoint.obj_get(self.player,self.key)
+            self.renderer.render(self.world, self.player, self.enemy,self.key,self.clearpoint)
             qf = self.renderer.frame
             h,w,c = qf.shape
             q = QImage(qf.data, w, h, w*c, QImage.Format_RGB888)
-            self.send_command.emit(q.copy())
+            cmdinfo = keyobj,clearobj,die
+            self.send_IMG.emit(q.copy())
+            print(die)
+            self.send_CMD.emit(cmdinfo)
             self.msleep(5) 
 
     def stop(self):
