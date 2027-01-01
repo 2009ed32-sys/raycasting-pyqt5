@@ -21,13 +21,16 @@ class Form(QMainWindow, Ui_MainWindow):
 	def __init__(self):
 		super().__init__()
 		self.setupUi(self)
+		self.lblImg.lower()
 		self.keys = set()
 		self.keyobj = 0
 		self.clear=0
+		self.die = 0
 		self.poslist=[]
 		self.loadstart=0
 		self.mythread = MyThread(self.keys, self.lblImg.width(), self.lblImg.height(),self.poslist)
 		self.thread_started = 0
+		self.after_clear_click=0
 
 		self.mythread.send_IMG.connect(self.handle_command)
 		self.mythread.send_CMD.connect(self.object_command)
@@ -38,16 +41,16 @@ class Form(QMainWindow, Ui_MainWindow):
 		self.btnresume.clicked.connect(self.resume_click)
 		self.btnsave.clicked.connect(self.save_click)
 		self.btnexit.clicked.connect(self.exit_click)
-		self.btnclear.clicked.connect(self.clear_click)
-
 		self.keyimg = QImage(IMAGE_DIR+'key.png').scaled(self.lblKey.width(),self.lblKey.height())
 		self.clearimg = QImage(IMAGE_DIR+'clear.png').scaled(self.lblImg.width(),self.lblImg.height())
-		self.Dieimg = QImage(IMAGE_DIR+'die.png').scaled(self.lblImg.width(),self.lblImg.height())
+		self.dieimg = QImage(IMAGE_DIR+'die.png').scaled(self.lblImg.width(),self.lblImg.height())
+		self.startimg = QImage(IMAGE_DIR+'start.png').scaled(self.lblImg.width(),self.lblImg.height())
 
 		self.btnresume.setVisible(False)
 		self.btnpause.setVisible(False)
 		self.btnsave.setVisible(False)
-		self.btnclear.setVisible(False)
+
+		self.lblImg.setPixmap(QPixmap.fromImage(self.startimg))
 
 		for b in self.findChildren(QPushButton):
 			b.setFocusPolicy(Qt.NoFocus)
@@ -61,31 +64,37 @@ class Form(QMainWindow, Ui_MainWindow):
 		self.mythread.send_POS.connect(self.pos_command)
 
 	def handle_command(self,q) :
-		if not self.clear :
+		if not(self.clear or self.die) :
 			pixmap=QPixmap.fromImage(q)
-			self.lblImg.setPixmap(pixmap)
-		else :
-			self.mythread.stop()
-			self.clearwork()
+			self.lblImg.setPixmap(pixmap)			
 
 	def object_command(self,cmdinfo) :
 		keyobj,clearobj,die = cmdinfo
 		if die :
 			self.mythread.stop()
-			self.lblKey.clear()
-			self.btnclear.setText("TRY AGAIN?")
-
+			self.mythread.wait()
+			self.mythread.disconnect()
+			self.die=1
+			self.thread_started = 0
 			self.menu2exit()
-			self.btnclear.setVisible(True)
 
 			self.lblKey.clear()
-			self.lblImg.clear()
+			self.lblImg.setPixmap(QPixmap.fromImage(self.dieimg))
+			self.after_clear_click=1
 
 		if keyobj : 
 			self.lblKey.setPixmap(QPixmap.fromImage(self.keyimg))
 			self.keyobj=1
 		if clearobj and self.keyobj: 
 			self.clear = 1
+			self.mythread.stop()
+			self.mythread.wait()
+			self.mythread.disconnect()
+			self.thread_started=0
+			self.menu2exit()
+			self.lblKey.clear()
+			self.lblImg.setPixmap(QPixmap.fromImage(self.clearimg))
+			self.after_clear_click=1
 
 	def pos_command(self,poslist) :
 		self.poslist = poslist
@@ -109,7 +118,6 @@ class Form(QMainWindow, Ui_MainWindow):
 
 	def exit_click(self):
 		if self.thread_started:
-
 			self.mythread.wait()
 			self.mythread.disconnect()
 			self.thread_started=0
@@ -117,7 +125,7 @@ class Form(QMainWindow, Ui_MainWindow):
 			self.menu2close()
 			self.menu1open()
 			self.lblKey.clear()
-			self.lblImg.clear()
+			self.lblImg.setPixmap(QPixmap.fromImage(self.startimg))
 
 		else :
 			self.close()
@@ -125,12 +133,14 @@ class Form(QMainWindow, Ui_MainWindow):
 	def save_click(self):
 		with open(SAVE_TXT,'w') as f :
 			f.write(str(self.poslist))
-		
+		self.mythread.stop()
+		self.mythread.wait()
+		self.mythread.disconnect()		
 		self.menu2close()
 		self.menu1open()
 
 		self.lblKey.clear()
-		self.lblImg.clear()	
+		self.lblImg.setPixmap(QPixmap.fromImage(self.startimg))
 	
 	def load_click(self) :
 		with open(SAVE_TXT,'r') as f :
@@ -143,28 +153,35 @@ class Form(QMainWindow, Ui_MainWindow):
 		self.thread_started = 1
 		self.menu1close()
 
-	def clear_click(self) :
+	def after_end_press1(self) :
+		if not self.after_clear_click :	
+			return
+		self.after_clear_click = 0
+		self.keyobj = 0
+		self.clear = 0
+		self.die = 0
+		self.menu2close()
+		self.menu1open()
+		self.lblImg.setPixmap(QPixmap.fromImage(self.startimg))
+
+	def after_end_press2(self) :
+		if not self.after_clear_click :	
+			return
+		self.after_clear_click = 0
+		self.keyobj = 0
+
 		if self.clear :
 			self.clear = 0
+			self.menu2close()
 			self.menu1open()
-		else :
+			self.lblImg.setPixmap(QPixmap.fromImage(self.startimg))
+
+		elif self.die:
+			self.die=0
 			self.start_thread([])
 			self.mythread.start()
 			self.thread_started = 1
 			self.menu2close()
-			self.lblKey.clear()
-			self.lblImg.clear()
-			self.die = 0
-		self.btnclear.setVisible(False)
-
-	def clearwork(self) :
-		self.lblImg.setPixmap(QPixmap.fromImage(self.clearimg))
-		self.keyobj = 0
-		self.lblKey.clear()
-		self.lblImg.clear()
-		self.menu2exit()
-		self.btnclear.setText("Clear!")
-		self.btnclear.setVisible(True)
 
 	def menu2open(self):
 		self.btnpause.setVisible(False)
@@ -197,7 +214,13 @@ class Form(QMainWindow, Ui_MainWindow):
 		self.btnpause.setVisible(True)
 
 	def keyPressEvent(self, event):
-		if not event.isAutoRepeat():
+		if event.isAutoRepeat():
+			return
+		elif event.key() == Qt.Key_1 :
+			self.after_end_press1()
+		elif event.key() == Qt.Key_2 :
+			self.after_end_press2()
+		else : 
 			self.keys.add(event.key())
 
 	def keyReleaseEvent(self, event):
